@@ -7,4 +7,6 @@ export default defineCliConfig({
   },
   // Adresse du Studio en ligne : https://industryx0.sanity.studio (npm run deploy).
   studioHost: 'industryx0',
+  // Application du Studio chez Sanity : évite la question à chaque déploiement.
+  deployment: { appId: 'opxlwoi7j7mhsoz2j41vw77s' },
 })
