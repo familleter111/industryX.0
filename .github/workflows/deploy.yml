@@ -12,6 +12,11 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          # Historique complet : le sitemap date chaque page par le dernier
+          # commit de ses fichiers (src/lib/seo/lastModified.ts). Un clone
+          # superficiel ne donnerait aucune date.
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -43,6 +48,18 @@ jobs:
 
       - name: Build
         run: npm run build
+        # Les variables NEXT_PUBLIC_* sont figées dans le code au build :
+        # les déclarer dans Azure ne suffit pas. A créer dans GitHub,
+        # Settings > Secrets and variables > Actions > Variables.
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_POSTHOG_KEY: ${{ vars.NEXT_PUBLIC_POSTHOG_KEY }}
+          # CMS Sanity (docs/cms.md). Identifiants publics, figés ici et dans
+          # le code au build (next.config.mjs) : Azure n'a pas à les déclarer.
+          SANITY_PROJECT_ID: tudyxwtm
+          SANITY_DATASET: production
+          # Identifiant public (pas un secret) : figé ici plutôt qu'en variable.
+          NEXT_PUBLIC_GA_ID: G-RK1F1BBPJ2
 
       - name: Prune dev dependencies
         run: npm prune --omit=dev
