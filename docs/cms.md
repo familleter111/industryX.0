@@ -37,7 +37,7 @@ scripts/cms-alias.mjs         alias @/ pour les scripts Node qui lisent le code 
 
 **Pourquoi un Studio séparé.** Les paquets Sanity actuels (`sanity` 6, `next-sanity` 13) exigent React 19 et Next 16 ; le site est en Next 14 et React 18. Le Studio vit donc dans `studio/`, avec ses propres dépendances, et se déploie chez Sanity (`https://industryx0.sanity.studio`). Le site, lui, n'ajoute aucune dépendance : il lit l'API HTTP de Sanity avec `fetch`.
 
-**Lecture.** `cmsQuery` interroge le CDN de Sanity (`<projet>.apicdn.sanity.io`), uniquement les documents **publiés** : un brouillon en cours dans le Studio n'apparaît jamais sur le site. La requête passe par le cache de Next (`revalidate` d'une heure, étiquettes `cms` et `cms:<type>`). Les pages restent statiques et se régénèrent en arrière-plan (ISR).
+**Lecture.** `cmsQuery` interroge l'API en direct de Sanity (`<projet>.api.sanity.io`), pas son CDN : le CDN garde une réponse jusqu'à 60 s, et le webhook, qui rafraîchit la page à l'instant de la publication, y relirait l'ancienne version, gardée ensuite une heure. Elle ne lit que les documents **publiés** : un brouillon en cours dans le Studio n'apparaît jamais sur le site. La requête passe par le cache de Next (`revalidate` d'une heure, étiquettes `cms` et `cms:<type>`). Les pages restent statiques et se régénèrent en arrière-plan (ISR).
 
 **Configuration figée au build.** `SANITY_PROJECT_ID` et `SANITY_DATASET` sont publics. `deploy.yml` les donne à la build, et `next.config.mjs` (`env`) les écrit dans le code serveur : une page régénérée en production lit le même projet, sans variable à déclarer dans Azure. Seul le secret du webhook se déclare dans Azure.
 

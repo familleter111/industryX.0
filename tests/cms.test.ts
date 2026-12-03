@@ -93,13 +93,13 @@ describe('loadTestimonials', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('avec CMS : documents publiés, par le CDN, mis en cache par type', async () => {
+  it('avec CMS : documents publiés, par l’API en direct, mis en cache par type', async () => {
     const calls = mockFetch(() => ({ body: { result: DOCS } }))
     const list = await loadTestimonials('fr', { includeDrafts: true }, ENV)
 
     expect(list.map((t) => t.company)).toEqual(['Usine SA', 'Atelier SARL'])
     const url = new URL(calls[0].url)
-    expect(url.host).toBe('abc123.apicdn.sanity.io')
+    expect(url.host).toBe('abc123.api.sanity.io')
     expect(url.pathname).toBe('/v2025-02-19/data/query/production')
     expect(url.searchParams.get('perspective')).toBe('published')
     expect(url.searchParams.get('query')).toContain('_type == "testimonial"')

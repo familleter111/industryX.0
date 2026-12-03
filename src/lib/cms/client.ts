@@ -51,13 +51,19 @@ export function cmsConfig(env: CmsEnv = buildEnv()): CmsConfig | null {
 
 /**
  * Résultat d'une requête GROQ sur les documents publiés (jamais les
- * brouillons du Studio), servi par le CDN de Sanity. `type` donne
- * l'étiquette de cache que le webhook invalide. Lève une erreur si Sanity
- * ne répond pas correctement : à l'appelant de choisir son repli.
+ * brouillons du Studio). `type` donne l'étiquette de cache que le webhook
+ * invalide. Lève une erreur si Sanity ne répond pas correctement : à
+ * l'appelant de choisir son repli.
+ *
+ * API en direct (`api.sanity.io`), pas le CDN (`apicdn`) : le webhook
+ * rafraîchit la page à l'instant de la publication, quand le CDN sert encore
+ * l'ancienne réponse (jusqu'à 60 s) ; Next la garderait alors une heure. Le
+ * cache de Next limite les appels à un par type et par heure, ou par
+ * publication.
  */
 export async function cmsQuery<T>(config: CmsConfig, type: string, query: string): Promise<T> {
   const url = new URL(
-    `https://${config.projectId}.apicdn.sanity.io/v${CMS_API_VERSION}/data/query/${config.dataset}`,
+    `https://${config.projectId}.api.sanity.io/v${CMS_API_VERSION}/data/query/${config.dataset}`,
   )
   url.searchParams.set('query', query)
   url.searchParams.set('perspective', 'published')
