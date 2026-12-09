@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-syne: 'Syne', sans-serif;
+    --font-outfit: 'Outfit', sans-serif;
+
+    /*
+     * Gris de TEXTE sur fond clair — trois roles, trois valeurs.
+     *
+     * La source de verite reste lib/tokens.ts (`color.text`), qui porte les
+     * ratios mesures ; ces variables ne servent qu'au CSS ecrit a la main,
+     * qui ne peut pas importer le module TypeScript. Meme arrangement que le
+     * `#F4F3EE` du body et le `#B97E27` de l'anneau de focus, plus bas.
+     *
+     * Dans le JSX, on passe par les classes Tailwind : `text-muted`,
+     * `text-subtle`, `text-placeholder`.
+     */
+    --text-muted: #57534e; /* 6,87:1 sur creme — texte secondaire */
+    --text-subtle: #6b6560; /* 5,17:1 sur creme — libelles, sur-titres */
+    --text-placeholder: #6f6b68; /* 5,28:1 sur blanc — invites de champ */
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-width: 320px;
+    font-family: var(--font-outfit);
+    background: #F4F3EE;
+    color: #0C0D12;
+    overflow-x: hidden;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  p,
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: anywhere;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #F4F3EE;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #DAA250;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #c47e1a;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  /*
+   * Anneau de focus unique du site.
+   *
+   * Il n'y en avait aucun : on heritait de l'anneau par defaut du navigateur,
+   * qui varie d'un moteur a l'autre et disparaissait completement partout ou
+   * une classe `outline-none` avait ete posee pour faire propre — trois
+   * champs de saisie et deux liens de section, injoignables au clavier.
+   *
+   * `:focus-visible` et non `:focus` : le navigateur decide lui-meme quand
+   * l'anneau merite d'apparaitre. Un clic a la souris n'en declenche pas, une
+   * tabulation si.
+   *
+   * `outline-offset` degage l'anneau du bord de l'element, sinon il se
+   * confond avec les bordures dorees deja presentes. `outline` et non
+   * `box-shadow` : l'outline suit la forme arrondie et survit a
+   * `overflow: hidden`.
+   */
+  :focus-visible {
+    outline: 2px solid #B97E27;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Dégradé fixe (première image de l'ancienne animation). Le faire défiler
+     animait `background-position`, donc repeignait le texte à chaque image,
+     pour un écart à peine visible entre deux ors voisins. */
+  .text-gradient-gold {
+    background: linear-gradient(135deg, #DAA250 0%, #e0a83a 50%, #DAA250 100%);
+    background-size: 200% 200%;
+    background-position: 0% 50%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+/* Classes retirées faute d'usage (glass-card, grain-overlay, section-padding,
+   hover-lift, btn-gold, progress-bar, noise-bg, section-divider) : celles
+   hors @layer partaient dans le CSS bloquant de chaque page. */
+
+/* Dashboard animation */
+.animate-blink {
+  animation: blink 1.5s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Rendu différé des grandes sections sous la ligne de flottaison
+   (Section deferRender, FaqSection). `auto` : une fois la section rendue,
+   le navigateur retient sa vraie hauteur au lieu de l'estimation.
+   Estimations proches des hauteurs réelles, plus grandes sur mobile. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1400px;
+}
+
+@media (min-width: 1024px) {
+  .cv-auto {
+    contain-intrinsic-size: auto 850px;
+  }
+}
+
+/* Garde des ancres (RenderGuards) : dès qu'une ancre est visée, tout est
+   rendu avant le défilement doux, sinon la cible se déplacerait pendant la
+   course à mesure que les sections traversées prennent leur vraie hauteur. */
+.cv-off .cv-auto {
+  content-visibility: visible;
+}
+
+/* Bandeau de consentement rendu côté serveur : masqué avant le premier
+   affichage si le visiteur a déjà répondu (script du <head>, ConsentBanner). */
+[data-consent] [data-consent-banner] {
+  display: none;
+}
+
+/* Animations CSS en pause dans les sections hors de l'écran (RenderGuards). */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}

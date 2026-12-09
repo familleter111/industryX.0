@@ -1,17 +1,32 @@
 import type { Config } from 'tailwindcss'
-import { tokens, durationCss, easeCss } from './lib/tokens'
+import { tokens, durationCss, easeCss } from './src/lib/tokens'
 
 const { color, radius } = tokens
 
 const config: Config = {
   content: [
-    './components/**/*.{js,ts,jsx,tsx,mdx}',
-    './app/**/*.{js,ts,jsx,tsx,mdx}',
-    './lib/**/*.{js,ts,jsx,tsx,mdx}',
-    // Sections désactivées : conservées pour référence, exclues du CSS généré.
-    '!./components/_archive/**',
+    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/lib/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/features/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/hooks/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
+    // Les ecrans Tailwind par defaut, plus deux :
+    // - `xs` : petits telephones au-dela de 370 px (iPhone SE et plus) ;
+    // - `short` : desktop peu haut (portable 1366×768, fenetre reduite…), ou
+    //   les sections pensees pour tenir en un ecran se compactent. Il est
+    //   declare en dernier pour l'emporter sur lg/xl. Consequence d'un ecran
+    //   `raw` : les variantes min-[…]/max-[…] sont indisponibles.
+    screens: {
+      xs: '370px',
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px',
+      '2xl': '1536px',
+      short: { raw: '(min-width: 1024px) and (max-height: 900px)' },
+    },
     extend: {
       // Aucune valeur n'est écrite ici : tout vient de lib/tokens.ts.
       // Les neutres (stone, gray, slate, red, green, blue…) restent ceux de
@@ -21,6 +36,8 @@ const config: Config = {
         dark: color.dark,
         cream: color.cream,
         brand: color.brand,
+        // Identité d'Enti Win, page /plateforme/entiwin seulement.
+        ew: color.entiwin,
 
         // Gris de TEXTE sur fond clair. Exposes a plat, et non sous un
         // prefixe `text`, pour que la classe se lise `text-muted` et non
@@ -85,6 +102,18 @@ const config: Config = {
         // La confier a Framer Motion la rendrait dependante de l'hydratation,
         // c'est-a-dire du poids du bundle — exactement ce qu'on veut eviter.
         'welcome-out': 'welcomeOut 460ms cubic-bezier(0.76, 0, 0.24, 1) forwards',
+        // Minuterie de defilement automatique (components/ui/AutoplayTimer) :
+        // la duree est fixee par element, la fin de l'animation fait avancer.
+        autoplay: 'autoplay linear forwards',
+        // Entrees au-dessus de la ligne de flottaison (hero). En CSS pour la
+        // meme raison que l'intro, et sans toucher a l'opacite : un element a
+        // opacite nulle n'est pas candidat au LCP, l'element serait alors
+        // compte au moment ou il apparait, c'est-a-dire apres l'hydratation.
+        // Ici il est visible des la premiere image et ne fait que se poser.
+        rise: 'rise 600ms cubic-bezier(0.22, 1, 0.36, 1) both',
+        settle: 'settle 700ms cubic-bezier(0.22, 1, 0.36, 1) both',
+        // Barre de navigation : même principe, elle descend en place.
+        drop: 'drop 450ms cubic-bezier(0.22, 1, 0.36, 1) both',
       },
       keyframes: {
         shimmer: {
@@ -116,6 +145,10 @@ const config: Config = {
           '0%': { transform: 'translateX(0%)' },
           '100%': { transform: 'translateX(-50%)' },
         },
+        autoplay: {
+          from: { transform: 'scaleX(0)' },
+          to: { transform: 'scaleX(1)' },
+        },
         orbit: {
           '0%': { transform: 'rotate(0deg)' },
           '100%': { transform: 'rotate(360deg)' },
@@ -133,6 +166,18 @@ const config: Config = {
         welcomeOut: {
           '0%, 40%': { opacity: '1', transform: 'translateY(0)' },
           '100%': { opacity: '0', transform: 'translateY(-40px)', visibility: 'hidden' },
+        },
+        rise: {
+          from: { transform: 'translateY(14px)' },
+          to: { transform: 'none' },
+        },
+        settle: {
+          from: { transform: 'scale(0.97)' },
+          to: { transform: 'none' },
+        },
+        drop: {
+          from: { transform: 'translateY(-14px)' },
+          to: { transform: 'none' },
         },
       },
       backgroundImage: {

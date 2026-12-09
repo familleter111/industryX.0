@@ -6,7 +6,8 @@ pour gérer vos opérations industrielles » sur la page d'accueil
 
 Tant qu'un fichier est absent, la page affiche un écran schématique
 (`components/ui/AppScreenPlaceholder.tsx`) — jamais une image cassée. Rien
-d'autre n'est à modifier : déposer le fichier au bon nom suffit.
+d'autre n'est à modifier : déposer le fichier au bon nom, puis reconstruire le
+site (`npm run build`) — la page relève les captures présentes à la construction.
 
 ## Fichiers attendus
 
@@ -42,8 +43,8 @@ Depuis un PNG :
     cwebp -q 82 -resize 432 918 source.png -o audits.webp
 
 Éviter le PNG : les captures d'interface plein écran y pèsent facilement dix
-fois plus. À titre de comparaison, `public/audit.png`, l'ancien visuel de cette
-section, fait 1,6 Mo.
+fois plus. À titre de comparaison, l’ancien visuel PNG de cette
+section (supprimé depuis) faisait 1,6 Mo.
 
 ## Points d'attention
 
